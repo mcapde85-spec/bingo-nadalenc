@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bingo ’26: El Nadal no és gris!</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fffaf5;--panel:#ffffff;--ink:#2b1a1a;--red:#c1121f;--green:#1b6b3a;--soft:#f3e3e0;--line:#e7c9c5;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13211a;--panel:#1c2e24;--ink:#fbf1ee;--red:#ef4a55;--green:#4cc582;--soft:#27402f;--line:#3d5c48;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13211a;--panel:#1c2e24;--ink:#fbf1ee;--red:#ef4a55;--green:#4cc582;--soft:#27402f;--line:#3d5c48;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
+header{background:repeating-linear-gradient(135deg,var(--red) 0 18px,#fff 18px 36px);padding:10px 0}
+header h1{margin:0;text-align:center;background:var(--red);color:#fff;padding:12px 10px;font-size:clamp(1.3rem,4vw,2.2rem)}
+main{max-width:1200px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1.6fr 1fr;gap:16px;position:relative;z-index:1}
+header{position:relative;z-index:1}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px}
+.draw{text-align:center;border-color:var(--red)}
+h2{margin:0 0 10px;color:var(--green);font-size:1.15rem}
+.num{font-size:1rem;color:var(--red);font-weight:bold;min-height:1.3em}
+.stage{font-size:clamp(1.5rem,4vw,2.4rem);color:var(--green);font-weight:bold;min-height:5em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px}
+.stage .q{color:var(--red)}
+.stage .hid{color:var(--line);letter-spacing:8px}
+body.screen .stage{font-size:clamp(2rem,6.5vw,5rem);min-height:60vh}
+body.screen .num{font-size:1.4rem}
+body.screen li{font-size:1.15rem}
+.host{border-top:2px dashed var(--line);margin-top:10px;padding-top:12px}
+body.screen .hostonly{display:none}
+button,.yt{font:inherit;font-family:system-ui,sans-serif;font-weight:bold;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;margin:4px;color:#fff;background:var(--green);text-decoration:none;display:inline-block}
+button.red,.yt{background:var(--red)}
+button.ghost{background:var(--soft);color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+.count{font-family:system-ui,sans-serif;font-size:.85rem;opacity:.8;margin:6px 0}
+ol{margin:0;padding:0;list-style:none;max-height:70vh;overflow-y:auto}
+li{padding:8px 10px;border-radius:10px;margin-bottom:6px;background:var(--soft);font-size:.95rem;display:flex;gap:8px;align-items:baseline;border-left:5px solid var(--red)}
+li:nth-child(even){border-left-color:var(--green)}
+li b{color:var(--red);min-width:2.5ch}
+.empty{opacity:.7;font-style:italic}
+.modebtn{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;padding:8px 14px;font-size:.8rem;background:var(--soft);color:var(--ink)}
+body.screen .modebtn{opacity:.12}
+body.screen .modebtn:hover{opacity:1}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-10px;color:#fff;text-shadow:0 0 3px #b9c9c0;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(105vh) rotate(180deg)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}
+.ic{height:1.7em;width:1.42em;vertical-align:middle}
+.ic.w{width:3em}
+.big{width:100px;height:120px}
+.big.w{width:210px;height:118px}
+body.screen .big{width:210px;height:252px}
+body.screen .big.w{width:400px;height:225px}
+.scrconn{right:auto;left:10px}
+.badge{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;font:.8rem system-ui,sans-serif;opacity:.55;z-index:4}
+.overlay{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;align-items:center;justify-content:center;padding:16px}
+.box{max-width:420px;text-align:center;border-color:var(--red)}
+.bigbtn{display:block;width:100%;margin:10px 0;font-size:1.15rem;padding:16px}
+.codebar{background:var(--soft);border:2px dashed var(--red);border-radius:14px;padding:10px;margin-bottom:10px;font-family:system-ui,sans-serif}
+.codebar b{display:block;font-size:clamp(2.4rem,9vw,5rem);letter-spacing:.25em;color:var(--red);font-family:Georgia,serif}
+.connect input{font:inherit;font-size:1.6rem;text-align:center;letter-spacing:.3em;width:7.5em;padding:8px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-transform:uppercase}
+</style>
+</head>
+<body class="control">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gBark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c78a48"/><stop offset=".55" stop-color="#8f5a2a"/><stop offset="1" stop-color="#5a3617"/></linearGradient>
+<linearGradient id="gRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5434d"/><stop offset="1" stop-color="#b30f19"/></linearGradient>
+<radialGradient id="gSkin" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffdcb8"/><stop offset="1" stop-color="#eeb184"/></radialGradient>
+<symbol id="caganer" viewBox="0 0 100 120">
+<g stroke="#3a2112" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="50" cy="113" rx="36" ry="5" fill="#000" opacity=".15" stroke="none"/>
+<ellipse cx="50" cy="104" rx="16" ry="6.5" fill="#7b4a22"/>
+<ellipse cx="50" cy="97" rx="11" ry="5.5" fill="#8d5726"/>
+<ellipse cx="50" cy="91.5" rx="6" ry="4" fill="#9c6630"/>
+<path d="M44 80Q41 74 45 69M52 80Q49 74 53 68M59 80Q56 75 60 70" fill="none" stroke="#6aa84f" stroke-width="2" opacity=".8"/>
+<ellipse cx="30" cy="106" rx="10" ry="5.5" fill="#2b2b36"/><ellipse cx="70" cy="106" rx="10" ry="5.5" fill="#2b2b36"/>
+<ellipse cx="28" cy="98" rx="11" ry="7" fill="#4a4a6a"/><ellipse cx="72" cy="98" rx="11" ry="7" fill="#4a4a6a"/>
+<ellipse cx="33" cy="86" rx="9" ry="13" fill="url(#gSkin)"/><ellipse cx="67" cy="86" rx="9" ry="13" fill="url(#gSkin)"/>
+<rect x="31" y="52" width="38" height="36" rx="15" fill="#fff"/>
+<rect x="31" y="72" width="38" height="9" fill="url(#gRed)"/>
+<path d="M31 56Q34 60 38 54M69 56Q66 60 62 54" fill="none"/>
+<ellipse cx="27" cy="70" rx="7" ry="14" fill="#fff"/><ellipse cx="73" cy="70" rx="7" ry="14" fill="#fff"/>
+<circle cx="29" cy="85" r="5.5" fill="url(#gSkin)"/><circle cx="71" cy="85" r="5.5" fill="url(#gSkin)"/>
+<path d="M33 34Q28 8 52 7Q72 8 69 29Q76 42 86 62Q70 56 64 42Q50 30 33 34Z" fill="url(#gRed)"/>
+<circle cx="50" cy="37" r="17" fill="url(#gSkin)"/>
+<path d="M33 33Q50 22 67 33L66 41Q50 31 34 41Z" fill="#2a1a3a"/>
+<ellipse cx="43" cy="42" rx="2.8" ry="3.6" fill="#222" stroke="none"/><ellipse cx="57" cy="42" rx="2.8" ry="3.6" fill="#222" stroke="none"/>
+<circle cx="44" cy="40.8" r="1" fill="#fff" stroke="none"/><circle cx="58" cy="40.8" r="1" fill="#fff" stroke="none"/>
+<circle cx="37" cy="48" r="3.5" fill="#ff8c8c" opacity=".6" stroke="none"/><circle cx="63" cy="48" r="3.5" fill="#ff8c8c" opacity=".6" stroke="none"/>
+<circle cx="50" cy="46" r="2.4" fill="#eaa57b" stroke-width="1.4"/>
+<path d="M44 51Q50 56 56 51" fill="none" stroke-width="2"/>
+<path d="M40 31Q50 27 62 31" fill="none" stroke="#fff" stroke-width="2" opacity=".35"/>
+</g></symbol>
+<symbol id="tio" viewBox="0 0 160 90">
+<g stroke="#3a2112" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="80" cy="85" rx="64" ry="5" fill="#000" opacity=".15" stroke="none"/>
+<rect x="28" y="60" width="10" height="22" rx="4" fill="#6b4120"/><rect x="58" y="60" width="10" height="22" rx="4" fill="#6b4120"/><rect x="104" y="60" width="10" height="22" rx="4" fill="#6b4120"/><rect x="124" y="60" width="10" height="22" rx="4" fill="#6b4120"/>
+<rect x="18" y="22" width="124" height="48" rx="23" fill="url(#gBark)"/>
+<ellipse cx="136" cy="46" rx="9" ry="22" fill="#e0b074"/>
+<ellipse cx="136" cy="46" rx="5.5" ry="13" fill="none" stroke-width="1.6"/><ellipse cx="136" cy="46" rx="2" ry="5" fill="none" stroke-width="1.4"/>
+<path d="M82 28Q86 31 83 36M96 62Q99 58 97 54M112 26Q116 30 113 35" fill="none" stroke-width="1.8" opacity=".6"/>
+<rect x="76" y="20" width="46" height="52" rx="7" fill="url(#gRed)"/>
+<rect x="76" y="38" width="46" height="9" fill="#f6c618"/>
+<path d="M80 72v7M90 72v7M100 72v7M110 72v7M120 72v7" stroke="#f6c618" stroke-width="2"/>
+<ellipse cx="38" cy="40" rx="9" ry="11" fill="#fff"/><ellipse cx="60" cy="40" rx="9" ry="11" fill="#fff"/>
+<circle cx="40" cy="42" r="5" fill="#222" stroke="none"/><circle cx="62" cy="42" r="5" fill="#222" stroke="none"/>
+<circle cx="41.8" cy="40" r="1.8" fill="#fff" stroke="none"/><circle cx="63.8" cy="40" r="1.8" fill="#fff" stroke="none"/>
+<circle cx="29" cy="55" r="4.5" fill="#ff8c8c" opacity=".65" stroke="none"/><circle cx="69" cy="55" r="4.5" fill="#ff8c8c" opacity=".65" stroke="none"/>
+<path d="M38 54Q49 68 61 54Z" fill="#7a1a1a"/><path d="M43 60Q49 65 56 60Q50 57 43 60Z" fill="#ff7a8a" stroke="none"/>
+<path d="M22 31Q21 6 46 6Q66 6 64 28Q70 38 80 52Q62 46 56 33Q40 24 22 31Z" fill="url(#gRed)"/>
+<path d="M22 30Q42 20 62 28L62 36Q42 27 23 38Z" fill="#2a1a3a"/>
+<path d="M28 20Q38 12 52 14" fill="none" stroke="#fff" stroke-width="2" opacity=".4"/>
+<path d="M30 14Q34 6 42 8" fill="none" stroke="#fff" stroke-width="0" />
+</g></symbol>
+</defs></svg>
+<div class="snow" id="snow"></div>
+<header><h1><svg class="ic"><use href="#caganer"/></svg> BINGO ’26: El Nadal no és gris! <svg class="ic w"><use href="#tio"/></svg> 🍊</h1></header>
+<main>
+<section class="panel draw">
+  <div class="codebar" id="codebar">Connecta el mòbil amb el codi: <b id="code">····</b><div class="count" id="pstat"></div><button class="ghost" id="bNewCode">🔄 Codi nou (partida nova)</button></div>
+  <div class="num" id="num"></div>
+  <div class="stage" id="stage"></div>
+  <div class="host hostonly">
+    <div id="connect" class="connect"><div class="count">Codi que surt a la pantalla gran:</div><input id="codein" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABCDE"><button id="bGo">Connectar</button><button class="ghost" id="bOff">🔌 Desconnectar</button><div class="count" id="cstat"></div></div>
+    <div id="hostinfo"></div>
+    <button class="red" id="bDraw">🎁 Treure cançó</button>
+    <button id="bReveal" disabled>Revelar títol</button>
+    <div class="count" id="sync"></div>
+  </div>
+</section>
+<aside class="panel">
+  <h2>Cançons que han sortit</h2>
+  <div class="count" id="count"></div>
+  <ol id="hist"></ol>
+  <div class="hostonly" style="text-align:center;margin-top:10px"><button class="ghost" id="bReset">Reiniciar bingo</button></div>
+</aside>
+</main>
+<button class="modebtn" id="bMode"></button>
+<div class="badge" id="badge"></div>
+<button class="modebtn scrconn" id="bScrConn"></button>
+<div id="start" class="overlay"><div class="panel box"><h2>Qui ets?</h2><button class="red bigbtn" id="bScr">📺 Pantalla gran</button><button class="bigbtn" id="bCtl">🎛 Comandament (mòbil)</button><div class="count">Obre aquesta pàgina a la pantalla i tria «Pantalla gran»: et sortirà un codi. Al mòbil tria «Comandament» i escriu aquest codi.</div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const S=[
+"Last Christmas, Wham!",
+"Les campanades, Doremifafred",
+"Les dotze van tocant",
+"Per nosaltres i els de dalt, Joan Dausà",
+"Al teu costat, Núria López",
+"Aquí és Nadal i estic content, La Pegatina",
+"Ara és Nadal, Lexus",
+"El caganer, TV3",
+"El Nadal ja és aquí, Pot petit",
+"Ja ve’l Nadal, Pepet i Marieta",
+"M’agrada el Nadal, Dàmaris Gelabert",
+"Quan somrius, Josep Thió",
+"Un camell d’orient, Manel",
+"Ang Pasko Ay Sumapit",
+"El dimoni escuat",
+"El noi de la mare",
+"El 25 de desembre",
+"La llum del fanalet",
+"Santa Nit",
+"Rockin’ Around the Christmas Tree",
+"Feliz Navidad, José Feliciano",
+"Mistletoe, Justin Bieber",
+"El burrito sabanero, David Bisbal",
+"Feliz Navidad, Arkangel",
+"Fairytale of New York, The Pogues",
+"Cringemass, Triquell",
+"Christmas Kids, Roar",
+"Betelehemu",
+"El tamborilero, Raphael",
+"Mary’s Born Child, Boney M",
+"Hacia Belén va una burra rin rin",
+"Noche de paz",
+"Santa Claus is coming to town",
+"Happy Xmas (War Is Over), John Lennon",
+"Snowman, Sia",
+"Santa Baby, Shakira",
+"Torna a ser Nadal, Macedònia",
+"Christmas Tree Farm, Taylor Swift",
+"Feliz Navidad, Saiko",
+"A este lado del cristal, La Oreja de Van Gogh",
+"Adeste fideles",
+"15 Dies per Nadal, Rikus",
+"PIToRRO DE COCO, Bad Bunny",
+"La Luz Que Nace En Ti, La Oreja de Van Gogh",
+"Merry Sinsmas, Helluva Boss",
+"All I Want For Christmas Is You, Mariah Carey",
+"Ven a casa esta Navidad, Luis Aguilé",
+"Jingle Bell Rock, Bobby Helms",
+"Menys mal que ja és Nadal, Siderland",
+"Ay del Chiquirritín",
+"Porteu-me carbó, Marc Parrot",
+"Afehyia pa song",
+"O Christmas Tree",
+"Pastores venid",
+"El desembre congelat",
+"I Saw Mommy Kissing Santa Claus",
+"La Marimorena",
+"Nadal per sempre, Pele MacLeod",
+"A Betlem me’n vull anar",
+"Rudolph the Red-Nosed Reindeer",
+"A Belén pastores",
+"It’s Beginning to Look a Lot Like Christmas",
+"We Wish You A Merry Christmas",
+"Let It Snow! Let It Snow! Let It Snow!",
+"Dulce Navidad, Pica-Pica",
+"Rafa Nadal, 31 FAM",
+"És un desig, Josep Thió",
+"El tió no vol cagar, Boom Boom Fighters",
+"Los peces en el río",
+"La millor època de l’any, The Tyets",
+"That’s Christmas to Me, Pentatonix",
+"Arre borriquito",
+"Campana sobre campana",
+"He fet un ninot de neu, Xavi G & Anna Ll",
+"Jo voldria que tot l’any fos com Nadal, Glaucs",
+"Santa Tell Me, Ariana Grande",
+"Petit Papa Noël, Tino Rossi",
+"Regala Petons, Obeses",
+"It’s the Most Wonderful Time of the Year",
+"M’agrada tant fer-te feliç, Maria Jacobs",
+"Casa a Natale, Tiziano Ferro",
+"Christmas, Mariah Carey",
+"O Tannenbaum",
+"Aquelles nits de Nadal",
+"La bicicleta de Nadal",
+"Baby It’s Cold Outside",
+"Falta el teu nom, Boom Boom Fighters",
+"My Only Wish, Britney Spears",
+"El Nadal a Hawai, Rikus",
+"Frosty the Snowman, The Ronettes"
+];
+// Enllaços directes opcionals: LINKS[índex] = "https://..." (índex començant per 0)
+const LINKS={"0": "https://youtu.be/E8gmARGvPlI", "1": "https://youtu.be/4NAoH-C8RCY", "2": "https://youtu.be/-Pt_9P7eJLo", "3": "https://youtu.be/s0iHO_u7oAw", "4": "https://youtu.be/lwHjwv3tomI", "5": "https://youtu.be/3LSA4xXWcUM", "6": "https://youtu.be/-8hZTYHGxO4", "7": "https://youtu.be/Abf15-ceybM", "8": "https://youtu.be/BhQPp-TSiiI", "9": "https://youtu.be/aQH0pQALvOY", "10": "https://youtu.be/Q3P_lI59qMA", "11": "https://youtu.be/9uGJLiawhBw", "12": "https://youtu.be/urBQK3jTWTA", "13": "https://youtu.be/OVpE_YM2K3w", "14": "https://youtu.be/c98rN8n2PK8", "15": "https://youtu.be/A0fMHcwZggA", "16": "https://youtu.be/2OMcPzL7UIw", "17": "https://youtu.be/MCoyO8acm0I", "18": "https://youtu.be/tCc1B-KiMHk", "19": "https://youtu.be/TFsZy9t-qDc", "20": "https://youtu.be/N8NcQzMQN_U", "21": "https://youtu.be/LUjn3RpkcKY", "22": "https://youtu.be/cbgCFy8YR7E", "23": "https://youtu.be/57KQNWDMiuI", "24": "https://youtu.be/j9jbdgZidu8", "25": "https://youtu.be/J5NyCnRxj6M", "26": "https://youtu.be/3oeQleJ77fU", "27": "https://youtu.be/9-j6U309hT0", "28": "https://youtu.be/sIjRW60Fqyc", "29": "https://youtu.be/cmm1gt_2SkQ", "30": "https://youtu.be/07qGz8SFoy4", "31": "https://youtu.be/hxgVn22M2GE", "32": "https://youtu.be/8Q94C9FRRpM", "33": "https://youtu.be/8gWHlHWIaRQ", "34": "https://youtu.be/gset79KMmt0", "35": "https://youtu.be/l9ypspv2UCU", "36": "https://youtu.be/_XEZMVx-2Co", "37": "https://youtu.be/mN3rDTAdM2o", "38": "https://youtu.be/x2VJQftr8DE", "39": "https://youtu.be/v6kXr_QlFso", "40": "https://youtu.be/0E2MfXgda_Y", "41": "https://youtu.be/qa54t30EBys", "42": "https://youtu.be/EVgd4gvY0hU", "43": "https://youtu.be/JkrxRCTGY2g", "44": "https://youtu.be/rAn6vg_9vUQ", "45": "https://youtu.be/aAkMkVFwAoo", "46": "https://youtu.be/CgBviR7ihMI", "47": "https://youtu.be/ZnDmmiiFSUU", "48": "https://youtu.be/pSsASMDueyw", "49": "https://youtu.be/mg4MbaYop30", "50": "https://youtu.be/bZVWVbB4BgM", "51": "https://youtu.be/t6cYv--Zfzs", "52": "https://youtu.be/zQLdqnICsS8", "53": "https://youtu.be/cOAHlr3D1hs", "54": "https://youtu.be/mT6KuqkNgwM", "55": "https://youtu.be/O89sPooBhyE", "56": "https://youtu.be/u0lBx8Pa338", "57": "https://youtu.be/fmw8R-YcKTg", "58": "https://youtu.be/Smo_A_kZhEw", "59": "https://youtu.be/fJQqOzkcHjg", "60": "https://youtu.be/bPWITa5uadE", "61": "https://youtu.be/QJ5DOWPGxwg", "62": "https://youtu.be/g-OF7KGyDis", "63": "https://youtu.be/Rnil5LyK_B0", "64": "https://youtu.be/clzC0P3VFtE", "65": "https://youtu.be/sm_O1Q_7dJk", "66": "https://youtu.be/a6w7J9-eh8A", "67": "https://youtu.be/449ougKUPhw", "68": "https://youtu.be/goZ6wIKE58Q", "69": "https://youtu.be/qugVVyNL0Oc", "70": "https://youtu.be/pFjdfjrtf1Q", "71": "https://youtu.be/hPfuPrwDkDE", "72": "https://youtu.be/IhO3Y1unYGE", "73": "https://youtu.be/B7U-c_WkV1g", "74": "https://youtu.be/f1sgkkgHPU8", "75": "https://youtu.be/nlR0MkrRklg", "76": "https://youtu.be/WQushjP2Wqk", "77": "https://youtu.be/YlWMGfY7b34", "78": "https://youtu.be/AN_R4pR1hck", "79": "https://youtu.be/FmnqVzMbmlQ", "80": "https://youtu.be/N88haymADXw", "81": "https://youtu.be/ah-U9ECRZog", "82": "https://youtu.be/27JleM39TPY", "83": "https://youtu.be/fCScV0lNoEI", "84": "https://youtu.be/hCnjJZ4TMXQ", "85": "https://youtu.be/2suygUJeQrE", "86": "https://youtu.be/Pra48UlfblU", "87": "https://youtu.be/_MzumcY3lpk", "88": "https://youtu.be/5tsUQSdH1h0", "89": "https://youtu.be/PQ-ULzAAb20"};
+const PFX="bingonadal26-",AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const yt=i=>LINKS[i]||"https://www.youtube.com/results?search_query="+encodeURIComponent(S[i]);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fresh=()=>({pool:shuffle(S.map((_,i)=>i)),drawn:[],cur:null,revealed:false});
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let st=fresh(),mode=null,linked=false,resetArm=false,code="",online=ls.get("bon")!=="0";
+
+function clean(x){
+  const ok=a=>Array.isArray(a)&&a.length<=S.length&&a.every(i=>Number.isInteger(i)&&i>=0&&i<S.length);
+  if(!x||!ok(x.pool)||!ok(x.drawn))return null;
+  const c=Number.isInteger(x.cur)&&x.cur>=0&&x.cur<S.length?x.cur:null;
+  return{pool:x.pool,drawn:x.drawn,cur:c,revealed:!!x.revealed&&c!==null};
+}
+try{const s=clean(JSON.parse(ls.get("bst")));if(s)st=s}catch(e){}
+
+function save(){ls.set("bst",JSON.stringify(st));publish()}
+function reveal(){if(st.cur!==null&&!st.revealed){st.revealed=true;st.drawn.push(st.cur)}}
+function draw(){reveal();if(st.pool.length){st.cur=st.pool.pop();st.revealed=false}else st.cur=null;save();render()}
+
+/* ---------- Connexió directa entre dispositius (PeerJS / WebRTC), sense ntfy.sh ---------- */
+let peer=null,conn=null,svc=false,seen=0,timers=[],es=null;
+const clearTimers=()=>{timers.forEach(clearTimeout);timers=[]};
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const newCode=()=>{let c="";for(let i=0;i<5;i++)c+=AL[Math.floor(Math.random()*AL.length)];return c};
+const hasPeer=()=>typeof Peer!=="undefined";
+function teardown(){clearTimers();const c=conn,p=peer;conn=null;peer=null;try{if(c)c.close()}catch(e){}try{if(p)p.destroy()}catch(e){}}
+
+/* Pantalla: es registra amb el codi i espera el comandament */
+function startScreen(tries){
+  code=ls.get("bcode")||newCode();ls.set("bcode",code);$("code").textContent=code;
+  teardown();svc=false;
+  if(!online){render();return}
+  if(!hasPeer()){$("pstat").textContent="No s'ha pogut carregar la llibreria de connexió (PeerJS). Comprova internet i recarrega.";return}
+  tries=tries||0;
+  peer=new Peer(PFX+code);
+  peer.on("open",()=>{svc=true;render()});
+  peer.on("connection",c=>{
+    c.on("open",()=>{conn=c;linked=true;render()});
+    c.on("data",d=>{const s=clean(d);if(!s)return;st=s;ls.set("bst",JSON.stringify(st));linked=true;render()});
+    c.on("close",()=>{if(conn===c){conn=null;linked=false;render()}});
+    c.on("error",()=>{});
+  });
+  peer.on("disconnected",()=>{svc=false;render();try{peer.reconnect()}catch(e){}});
+  peer.on("error",err=>{
+    svc=false;render();
+    if(err.type==="unavailable-id"){
+      if(tries<5)later(()=>startScreen(tries+1),3000);
+      else{ls.del("bcode");later(()=>startScreen(0),100)}
+    }else later(()=>startScreen(tries),5000);
+  });
+}
+
+/* Comandament: escriu el codi de la pantalla i s'hi connecta */
+function startControl(){const c=ls.get("bcode2");if(c){$("codein").value=c;if(online)connectTo(c)}}
+function connectTo(c){
+  c=(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(c.length<4||c.length>6){$("cstat").textContent="El codi té entre 4 i 6 caràcters.";return}
+  ls.set("bcode2",c);code=c;$("cstat").textContent="";online=true;ls.set("bon","1");
+  linked=false;seen=0;svc=true;
+  dial();render();
+}
+function dial(){
+  teardown();
+  if(!online)return;
+  if(!hasPeer()){$("cstat").textContent="No s'ha pogut carregar la llibreria PeerJS. Comprova internet i recarrega.";return}
+  peer=new Peer();
+  peer.on("open",()=>{
+    const c=peer.connect(PFX+code,{reliable:true,serialization:"json"});
+    conn=c;
+    c.on("open",()=>{linked=true;$("cstat").textContent="";c.send(st);render()});
+    c.on("close",()=>{if(conn===c){linked=false;render();later(dial,2000)}});
+    c.on("error",()=>{});
+  });
+  peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
+  peer.on("error",err=>{
+    linked=false;
+    $("cstat").textContent=err.type==="peer-unavailable"?"La pantalla encara no està oberta amb el codi "+code+". Reintentant…":"Error de connexió ("+err.type+"). Reintentant…";
+    render();later(dial,3000);
+  });
+}
+const publish=()=>{if(mode==="control"&&code&&online&&conn&&conn.open)try{conn.send(st)}catch(e){}};
+
+/* ---------- Interfície ---------- */
+function goOffline(){online=false;ls.set("bon","0");teardown();linked=false;svc=false;seen=0;$("cstat").textContent="";render()}
+function setRole(m){online=true;ls.set("bon","1");mode=m;ls.set("bm",m);render();m==="screen"?startScreen():startControl()}
+function render(){
+  document.body.className=mode||"control";
+  $("start").style.display=mode?"none":"flex";
+  $("codebar").style.display=mode==="screen"&&!linked?"block":"none";
+  $("connect").style.display=mode==="control"?"block":"none";
+  $("bOff").style.display=online?"inline-block":"none";
+  $("bGo").textContent=online?"Canviar / reconnectar":"Connectar";
+  $("bScrConn").style.display=mode==="screen"?"block":"none";
+  $("bScrConn").textContent=online?"🔌 Desconnectar":"🔌 Connectar";
+  const c=st.cur,r=st.revealed,n=st.drawn.length;
+  $("num").textContent=c!==null?"Cançó número "+(n+(r?0:1)):"";
+  let h;
+  if(c===null)h=n&&!st.pool.length?'<svg class="big"><use href="#caganer"/></svg><div class="q">🍊 S’han acabat les cançons! 🍊</div>':'<svg class="big"><use href="#caganer"/></svg><div class="q">Preparats? Comencem!</div>';
+  else if(!r)h='<svg class="big w"><use href="#tio"/></svg><div class="q">🎵 Escolteu i endevineu!</div><div class="hid">? ? ? ? ?</div>';
+  else h='<div>🍊 '+esc(S[c])+' 🍊</div>';
+  $("stage").innerHTML=h;
+  $("hostinfo").innerHTML=c!==null?'<a class="yt" target="_blank" rel="noopener" href="'+yt(c)+'">▶ Obrir a YouTube</a><div class="count">Títol (només el veus tu): <b>'+esc(S[c])+'</b></div>':'';
+  $("bReveal").disabled=c===null||r;
+  $("bDraw").disabled=!st.pool.length&&(c===null||r);
+  $("count").textContent="Han sortit "+n+" de "+S.length+" · queden "+(st.pool.length+(c!==null&&!r?1:0));
+  $("hist").innerHTML=n?st.drawn.map((i,k)=>[k,i]).reverse().map(([k,i])=>'<li><b>'+(k+1)+'</b><span>'+esc(S[i])+'</span></li>').join(""):'<li class="empty">Encara no n’ha sortit cap…</li>';
+  $("bReset").textContent=resetArm?"Segur? Torna a prémer":"Reiniciar bingo";
+  $("bMode").textContent="↩ Canviar rol";
+  $("sync").textContent=!online?"Desconnectat de la pantalla":linked?"🔗 Enviant a la pantalla amb el codi "+code+" (cada acció s’hi envia)":"⚠ Encara no connecta amb la pantalla (comprova que té el mateix codi)";
+  $("badge").textContent=mode==="screen"&&linked?"Codi "+code:"";
+  if(mode==="screen")$("pstat").textContent=!online?"Desconnectat. Prem «Connectar» (a baix a l’esquerra).":svc?"Esperant el comandament…":"Connectant amb el servei…";
+}
+$("bNewCode").onclick=()=>{online=true;ls.set("bon","1");ls.del("bcode");ls.del("bst");st=fresh();linked=false;seen=0;startScreen();render()};
+$("bOff").onclick=goOffline;
+$("bScrConn").onclick=()=>{if(online)goOffline();else{online=true;ls.set("bon","1");startScreen()}};
+$("bScr").onclick=()=>setRole("screen");
+$("bCtl").onclick=()=>setRole("control");
+$("bGo").onclick=()=>connectTo($("codein").value);
+$("bDraw").onclick=draw;
+$("bReveal").onclick=()=>{reveal();save();render()};
+$("bMode").onclick=()=>{ls.del("bm");location.hash="";location.reload()};
+$("bReset").onclick=()=>{if(resetArm){resetArm=false;st=fresh();save();render()}else{resetArm=true;render();setTimeout(()=>{resetArm=false;render()},4000)}};
+
+const sn=$("snow");for(let i=0;i<26;i++){const f=document.createElement("i");f.textContent=i%3?"🍊":"❄";f.style.left=Math.random()*100+"%";f.style.fontSize=(10+Math.random()*14)+"px";f.style.animationDuration=(8+Math.random()*10)+"s";f.style.animationDelay=(-Math.random()*14)+"s";sn.appendChild(f)}
+
+mode=ls.get("bm");
+if(location.hash==="#pantalla")mode="screen";
+if(location.hash==="#comandament")mode="control";
+if(mode!=="screen"&&mode!=="control")mode=null;
+render();
+if(mode){ls.set("bm",mode);mode==="screen"?startScreen():startControl()}
+</script>
+
+</body>
+</html>
